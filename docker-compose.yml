@@ -1,0 +1,27 @@
+services:
+  certstream:
+    image: 0rickyy0/certstream-server-go:latest
+    container_name: certstream
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+
+  manager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ctlogs-manager
+    restart: unless-stopped
+    depends_on:
+      - certstream
+    environment:
+      MANAGER_HOST: "0.0.0.0"
+      CERTSTREAM_WS_URL: "ws://certstream:8080/domains-only"
+      MAX_CONCURRENT_SEARCHES: "20"
+    ports:
+      - "8082:8080"
+    volumes:
+      - manager_data:/data
+
+volumes:
+  manager_data:
